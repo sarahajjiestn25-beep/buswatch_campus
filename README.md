@@ -24,10 +24,10 @@ Les lignes de bus qui desservent le campus, les facultés et les cités universi
 
 ## 3. Captures d'écran
 
-<table>
+<table width="100%">
   <tr>
-    <th>Accueil (lignes, recherche)</th>
-    <th>Derniers signalements et bouton « Signaler un bus »</th>
+    <th width="50%">Accueil (lignes, recherche)</th>
+    <th width="50%">Derniers signalements et bouton « Signaler un bus »</th>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/accueil.png" width="240" alt="Accueil"></td>
@@ -35,16 +35,19 @@ Les lignes de bus qui desservent le campus, les facultés et les cités universi
   </tr>
 </table>
 
-<table>
+<table width="100%">
   <tr>
-    <th>Détail d'une ligne (ETA)</th>
-    <th>Formulaire de signalement</th>
+    <th width="50%">Détail d'une ligne (ETA)</th>
+    <th width="50%">Formulaire de signalement</th>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/detail_ligne.png" width="240" alt="Détail"></td>
     <td align="center"><img src="docs/screenshots/formulaire.png" width="240" alt="Formulaire"></td>
   </tr>
 </table>
+
+
+
 
 ## 4. Calcul de l'ETA
 
