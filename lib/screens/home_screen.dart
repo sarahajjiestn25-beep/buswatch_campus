@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../data/bus_repository.dart';
 import '../models/bus_line.dart';
+import '../models/bus_stop.dart';
 import '../models/report.dart';
 import '../services/eta_calculator.dart';
 import 'add_report_screen.dart';
@@ -21,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   late Future<List<BusLine>> _linesFuture;
   late Future<List<Report>> _reportsFuture;
+  late Future<_HomeReferences> _referencesFuture;
 
   @override
   void initState() {
@@ -29,14 +31,78 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _loadData() {
-    _linesFuture = _repository.getLines();
+    // Charge une seule fois les lignes et tous leurs arrêts.
+    _referencesFuture = _loadReferences();
+    _linesFuture = _referencesFuture.then((references) => references.lines);
     _reportsFuture = _repository.getLatestReports(limit: 5);
+  }
+
+  Future<_HomeReferences> _loadReferences() async {
+    final lines = await _repository.getLines();
+    final stopsByLine = await Future.wait(
+      lines
+          .where((line) => line.id != null)
+          .map((line) => _repository.getStopsByLine(line.id!)),
+    );
+
+    // Construit les maps utilisées pour retrouver les noms.
+    final linesById = <int, BusLine>{};
+    final stopsById = <int, BusStop>{};
+
+    for (final line in lines) {
+      if (line.id != null) {
+        linesById[line.id!] = line;
+      }
+    }
+
+    for (final stops in stopsByLine) {
+      for (final stop in stops) {
+        if (stop.id != null) {
+          stopsById[stop.id!] = stop;
+        }
+      }
+    }
+
+    return _HomeReferences(lines, linesById, stopsById);
   }
 
   void _search(String query) {
     setState(() {
-      _linesFuture = _repository.searchLines(query);
+      _linesFuture = _filterLines(query);
     });
+  }
+
+  Future<List<BusLine>> _filterLines(String query) async {
+    final references = await _referencesFuture;
+    final recherche = query.trim().toLowerCase();
+
+    if (recherche.isEmpty) {
+      return references.lines;
+    }
+
+    // Recherche dans les noms des lignes et dans les arrêts déjà chargés.
+    final idsCorrespondants = <int>{};
+
+    for (final line in references.lines) {
+      if (line.id != null &&
+          (line.code.toLowerCase().contains(recherche) ||
+              line.name.toLowerCase().contains(recherche))) {
+        idsCorrespondants.add(line.id!);
+      }
+    }
+
+    for (final stop in references.stopsById.values) {
+      if (stop.name.toLowerCase().contains(recherche)) {
+        idsCorrespondants.add(stop.lineId);
+      }
+    }
+
+    return references.lines
+        .where(
+          (line) =>
+              line.id != null && idsCorrespondants.contains(line.id),
+        )
+        .toList();
   }
 
   Future<void> _openAddReport() async {
@@ -71,7 +137,7 @@ class _HomeScreenState extends State<HomeScreen> {
       case 'COMPLET':
         return 'Bus complet';
       case 'RETARD':
-        return 'Retard';
+        return 'Bus en retard';
       case 'PANNE':
         return 'Panne';
       default:
@@ -109,10 +175,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: RefreshIndicator(
         onRefresh: () async {
           setState(_loadData);
-          await Future.wait([
-            _linesFuture,
-            _reportsFuture,
-          ]);
+          await Future.wait([_referencesFuture, _reportsFuture]);
         },
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -284,30 +347,59 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 }
 
-                return Column(
-                  children: reports.map((report) {
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        leading: Icon(
-                          Icons.info_outline,
-                          color: _statusColor(report.status),
+                return FutureBuilder<_HomeReferences>(
+                  future: _referencesFuture,
+                  builder: (context, referencesSnapshot) {
+                    if (referencesSnapshot.connectionState ==
+                        ConnectionState.waiting) {
+                      return const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(16),
+                          child: CircularProgressIndicator(),
                         ),
-                        title: Text(_statusLabel(report.status)),
-                        subtitle: Text(
-                          'Ligne ID : ${report.lineId} • Arrêt ID : ${report.stopId}\n'
+                      );
+                    }
+
+                    if (referencesSnapshot.hasError) {
+                      return _errorMessage(
+                        'Erreur lors du chargement des lignes : '
+                        '${referencesSnapshot.error}',
+                      );
+                    }
+
+                    final references = referencesSnapshot.data!;
+
+                    return Column(
+                      children: reports.map((report) {
+                        final line = references.linesById[report.lineId];
+                        final stop = references.stopsById[report.stopId];
+                        final lineLabel = line?.code ?? 'Ligne inconnue';
+                        final stopLabel = stop?.name ?? 'Arrêt inconnu';
+
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          child: ListTile(
+                            leading: Icon(
+                              Icons.info_outline,
+                              color: _statusColor(report.status),
+                            ),
+                            title: Text(_statusLabel(report.status)),
+                            subtitle: Text(
+                              '$lineLabel · $stopLabel\n'
                               'Affluence : ${report.crowdLevel}/3',
-                        ),
-                        isThreeLine: true,
-                        trailing: Text(
-                          EtaCalculator.formatHeure(report.createdAt),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
+                            ),
+                            isThreeLine: true,
+                            trailing: Text(
+                              EtaCalculator.formatHeure(report.createdAt),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
+                        );
+                      }).toList(),
                     );
-                  }).toList(),
+                  },
                 );
               },
             ),
@@ -344,4 +436,12 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+class _HomeReferences {
+  final List<BusLine> lines;
+  final Map<int, BusLine> linesById;
+  final Map<int, BusStop> stopsById;
+
+  _HomeReferences(this.lines, this.linesById, this.stopsById);
 }
