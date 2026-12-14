@@ -24,27 +24,25 @@ Les lignes de bus qui desservent le campus, les facultés et les cités universi
 
 ## 3. Captures d'écran
 
-<table width="100%">
+<table>
   <tr>
-    <th width="50%">Accueil (lignes, recherche)</th>
-    <th width="50%">Derniers signalements et bouton « Signaler un bus »</th>
+    <th>Accueil<br>(lignes, recherche)</th>
+    <th>Derniers signalements<br>et bouton « Signaler un bus »</th>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/accueil.png" width="240" alt="Accueil"></td>
-    <td align="center"><img src="docs/screenshots/signalements.png" width="240" alt="Signalements"></td>
+    <td align="center"><img src="docs/screenshots/accueil.png" width="260" alt="Accueil"></td>
+    <td align="center"><img src="docs/screenshots/signalements.png" width="260" alt="Signalements"></td>
+  </tr>
+  <tr>
+    <th>Détail d'une ligne<br>(ETA)</th>
+    <th>Formulaire<br>de signalement</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/detail_ligne.png" width="260" alt="Détail"></td>
+    <td align="center"><img src="docs/screenshots/formulaire.png" width="260" alt="Formulaire"></td>
   </tr>
 </table>
 
-<table width="100%">
-  <tr>
-    <th width="50%">Détail d'une ligne (ETA)</th>
-    <th width="50%">Formulaire de signalement</th>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/detail_ligne.png" width="240" alt="Détail"></td>
-    <td align="center"><img src="docs/screenshots/formulaire.png" width="240" alt="Formulaire"></td>
-  </tr>
-</table>
 
 
 
