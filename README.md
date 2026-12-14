@@ -24,13 +24,27 @@ Les lignes de bus qui desservent le campus, les facultés et les cités universi
 
 ## 3. Captures d'écran
 
-| Accueil (lignes, recherche) | Derniers signalements et bouton « Signaler un bus » |
-|---|---|
-| ![Accueil](docs/screenshots/accueil.png) | ![Signalements](docs/screenshots/signalements.png) |
+<table>
+  <tr>
+    <th>Accueil (lignes, recherche)</th>
+    <th>Derniers signalements et bouton « Signaler un bus »</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/accueil.png" width="240" alt="Accueil"></td>
+    <td align="center"><img src="docs/screenshots/signalements.png" width="240" alt="Signalements"></td>
+  </tr>
+</table>
 
-| Détail d'une ligne (ETA) | Formulaire de signalement |
-|---|---|
-| ![Détail](docs/screenshots/detail_ligne.png) | ![Formulaire](docs/screenshots/formulaire.png) |
+<table>
+  <tr>
+    <th>Détail d'une ligne (ETA)</th>
+    <th>Formulaire de signalement</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/detail_ligne.png" width="240" alt="Détail"></td>
+    <td align="center"><img src="docs/screenshots/formulaire.png" width="240" alt="Formulaire"></td>
+  </tr>
+</table>
 
 ## 4. Calcul de l'ETA
 
