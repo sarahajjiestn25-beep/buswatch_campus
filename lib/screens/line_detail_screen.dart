@@ -1,6 +1,7 @@
 // lib/screens/line_detail_screen.dart
 import 'package:flutter/material.dart';
 
+import '../data/bus_repository.dart';
 import '../models/bus_line.dart';
 import '../models/bus_stop.dart';
 import '../models/report.dart';
@@ -20,36 +21,27 @@ class LineDetailScreen extends StatefulWidget {
 class _LineDetailScreenState extends State<LineDetailScreen> {
   late Future<_DonneesLigne> _futureDonnees;
 
+  // Le repository de Sara : c'est lui qui parle à la base SQLite
+  final BusRepository _repository = BusRepository();
+
   @override
   void initState() {
     super.initState();
     _futureDonnees = _charger();
   }
 
-  /// Charge les données de la ligne.
-  /// ÉTAPE 3A : données FACTICES.
-  /// ÉTAPE 3B : on remplacera ce contenu par les appels au vrai BusRepository.
+  /// Charge les données de la ligne depuis la base SQLite (via le repository).
   Future<_DonneesLigne> _charger() async {
-    await Future.delayed(const Duration(milliseconds: 300)); // simule la base de données
-    final idLigne = widget.line.id ?? 1;
+    final idLigne = widget.line.id;
+    if (idLigne == null) {
+      throw StateError("La ligne n'a pas d'identifiant.");
+    }
 
-    final arrets = [
-      BusStop(id: 1, lineId: idLigne, name: 'Gare Routière', stopOrder: 1, minsFromPrev: 0),
-      BusStop(id: 2, lineId: idLigne, name: 'Centre-Ville', stopOrder: 2, minsFromPrev: 5),
-      BusStop(id: 3, lineId: idLigne, name: 'Bibliothèque', stopOrder: 3, minsFromPrev: 6),
-      BusStop(id: 4, lineId: idLigne, name: 'Cité Universitaire', stopOrder: 4, minsFromPrev: 8),
-      BusStop(id: 5, lineId: idLigne, name: 'Faculté des Sciences', stopOrder: 5, minsFromPrev: 4),
-    ];
+    // 1. Les arrêts de la ligne, déjà triés par stop_order
+    final arrets = await _repository.getStopsByLine(idLigne);
 
-    // Bus signalé à Centre-Ville (id 2) à 08:10 : l'exemple du cahier des charges
-    final dernier = Report(
-      id: 1,
-      lineId: idLigne,
-      stopId: 2,
-      status: 'PASSAGE',
-      crowdLevel: 2,
-      createdAt: DateTime(2026, 12, 16, 8, 10),
-    );
+    // 2. Le dernier signalement de la ligne (peut être null)
+    final dernier = await _repository.getLastReportForLine(idLigne);
 
     return _DonneesLigne(arrets, dernier);
   }
