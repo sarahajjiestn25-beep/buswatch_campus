@@ -6,6 +6,7 @@ import '../models/bus_line.dart';
 import '../models/report.dart';
 import '../services/eta_calculator.dart';
 import 'add_report_screen.dart';
+import 'line_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -223,6 +224,15 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         subtitle: Text(line.name),
                         trailing: const Icon(Icons.chevron_right),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  LineDetailScreen(line: line),
+                            ),
+                          );
+                        },
                       ),
                     );
                   }).toList(),
